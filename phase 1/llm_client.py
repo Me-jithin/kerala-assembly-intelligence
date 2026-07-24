@@ -43,6 +43,11 @@ def call_llm(prompt: str, system_prompt: str = None, timeout: int = 120) -> str:
     """
     api_key = os.environ.get("GROQ_API_KEY", "").strip()
     
+    # Truncate prompt to 3500 chars to avoid HTTP 413 Request Too Large on Groq API
+    safe_prompt = prompt
+    if len(safe_prompt) > 3500:
+        safe_prompt = safe_prompt[:3500] + "\n...[truncated]"
+
     # ── TRY GROQ API MODELS ──────────────────────────────────
     if api_key:
         for model_name in GROQ_MODELS:
@@ -51,7 +56,7 @@ def call_llm(prompt: str, system_prompt: str = None, timeout: int = 120) -> str:
                 messages = []
                 if system_prompt:
                     messages.append({"role": "system", "content": system_prompt})
-                messages.append({"role": "user", "content": prompt})
+                messages.append({"role": "user", "content": safe_prompt})
 
                 payload = json.dumps({
                     "model": model_name,
