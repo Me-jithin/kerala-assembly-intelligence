@@ -1,0 +1,12 @@
+{
+  "name": "youtube-transcript-extractor",
+  "version": "1.0.0",
+  "description": "YouTube Transcript Extractor Web Application",
+  "main": "index.js",
+  "dependencies": {
+    "youtube-transcript": "^1.2.1"
+  },
+  "scripts": {
+    "start": "python dev_server.py"
+  }
+}

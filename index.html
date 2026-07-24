@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kerala Legislative Assembly Intelligence — AI-powered transcript analysis, speaker detection, and searchable session archive.">
+    <title>Kerala Assembly Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+    <!-- ── Header ─────────────────────────────────────── -->
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="logo">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                <span>Assembly<strong>Intelligence</strong></span>
+            </div>
+            <div class="header-badge" id="server-status">
+                <span class="dot"></span>
+                <span>Pipeline Ready</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ── Hero Input ─────────────────────────────────── -->
+    <section class="hero-section">
+        <div class="hero-text">
+            <h1>Kerala Legislative Assembly<br><span class="gradient-text">Transcript Intelligence</span></h1>
+            <p>Paste a YouTube session link — get a labeled transcript, AI summary, news article, discussion questions, and content suggestions. Automatically.</p>
+        </div>
+        <div class="url-card">
+            <label for="video-url" class="url-label">YouTube Session URL</label>
+            <div class="url-row">
+                <input type="text" id="video-url" class="url-input"
+                    placeholder="https://www.youtube.com/watch?v=...  or  youtu.be/..."
+                    onkeydown="if(event.key==='Enter') startPipeline()">
+                <button class="btn-primary" id="process-btn" onclick="startPipeline()">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                    Analyse
+                </button>
+            </div>
+            <div class="url-examples">
+                <span>Try: </span>
+                <a href="#" onclick="setExample('https://youtu.be/0OQGib_PApg')">Assembly Session Example</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Main Workspace ─────────────────────────────── -->
+    <main class="workspace" id="workspace" style="display:none">
+
+        <!-- Left: Pipeline Progress + Video -->
+        <aside class="left-panel">
+
+            <!-- Progress Steps -->
+            <div class="panel-card" id="progress-panel">
+                <h3 class="panel-title">Pipeline Progress</h3>
+                <ol class="step-list" id="step-list">
+                    <li class="step-item" data-step="0">
+                        <div class="step-icon pending"><span class="step-num">1</span></div>
+                        <div class="step-body"><strong>Transcript</strong><p class="step-detail">Waiting...</p></div>
+                    </li>
+                    <li class="step-item" data-step="1">
+                        <div class="step-icon pending"><span class="step-num">2</span></div>
+                        <div class="step-body"><strong>Speaker ID</strong><p class="step-detail">Waiting...</p></div>
+                    </li>
+                    <li class="step-item" data-step="2">
+                        <div class="step-icon pending"><span class="step-num">3</span></div>
+                        <div class="step-body"><strong>Translation</strong><p class="step-detail">Waiting...</p></div>
+                    </li>
+                    <li class="step-item" data-step="3">
+                        <div class="step-icon pending"><span class="step-num">4</span></div>
+                        <div class="step-body"><strong>AI Insights</strong><p class="step-detail">Waiting...</p></div>
+                    </li>
+                    <li class="step-item" data-step="4">
+                        <div class="step-icon pending"><span class="step-num">5</span></div>
+                        <div class="step-body"><strong>RAG Index</strong><p class="step-detail">Waiting...</p></div>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- Embedded Video -->
+            <div class="panel-card" id="video-card" style="display:none">
+                <h3 class="panel-title">Video Player</h3>
+                <div class="video-wrap">
+                    <div id="yt-player"></div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Right: Results Tabs -->
+        <section class="right-panel">
+
+            <!-- Loading state -->
+            <div class="loading-card" id="loading-card">
+                <div class="spinner-ring"></div>
+                <p id="loading-msg">Starting pipeline...</p>
+            </div>
+
+            <!-- Results (hidden until done) -->
+            <div class="results-card" id="results-card" style="display:none">
+
+                <!-- Speaker Badge -->
+                <div class="speaker-banner" id="speaker-banner">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <span id="speaker-name">Speaker Detected</span>
+                </div>
+
+                <!-- Tabs -->
+                <div class="tab-bar">
+                    <button class="tab-btn active" onclick="switchTab('transcript', this)">Transcript</button>
+                    <button class="tab-btn" onclick="switchTab('summary', this)">Summary</button>
+                    <button class="tab-btn" onclick="switchTab('article', this)">News Article</button>
+                    <button class="tab-btn" onclick="switchTab('questions', this)">Questions</button>
+                    <button class="tab-btn" onclick="switchTab('suggestions', this)">Suggestions</button>
+                </div>
+
+                <!-- Transcript Tab -->
+                <div class="tab-content active" id="tab-transcript">
+                    <div class="search-bar-wrap">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input id="search-input" class="search-input" placeholder="Search transcript..." oninput="filterTranscript()">
+                    </div>
+                    <div class="transcript-list" id="transcript-list"></div>
+                    <button class="btn-secondary" style="margin-top:1rem;width:100%" onclick="downloadTranscript()">⬇ Download Transcript</button>
+                </div>
+
+                <!-- Summary Tab -->
+                <div class="tab-content" id="tab-summary">
+                    <div class="insight-block" id="summary-text"></div>
+                </div>
+
+                <!-- News Article Tab -->
+                <div class="tab-content" id="tab-article">
+                    <div class="news-card" id="article-text"></div>
+                </div>
+
+                <!-- Questions Tab -->
+                <div class="tab-content" id="tab-questions">
+                    <ol class="question-list" id="question-list"></ol>
+                </div>
+
+                <!-- Suggestions Tab -->
+                <div class="tab-content" id="tab-suggestions">
+                    <div class="suggestion-list" id="suggestion-list"></div>
+                </div>
+
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ── RAG Search Bar ─────────────────────────────── -->
+    <section class="rag-section" id="rag-section" style="display:none">
+        <div class="rag-inner">
+            <h2 class="rag-title">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                Search Across All Sessions
+            </h2>
+            <p class="rag-sub">Ask any question — the AI answers using evidence from every processed session.</p>
+            <div class="rag-input-row">
+                <input id="rag-input" class="rag-input" placeholder="What has been discussed about water scarcity?" onkeydown="if(event.key==='Enter') ragSearch()">
+                <button class="btn-primary" onclick="ragSearch()">Ask</button>
+            </div>
+            <div class="rag-answer" id="rag-answer" style="display:none">
+                <div class="rag-answer-label">AI Answer (grounded in transcripts)</div>
+                <div id="rag-answer-text"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Footer ─────────────────────────────────────── -->
+    <footer class="site-footer">
+        Kerala Assembly Intelligence · Powered by Whisper + Ollama + ChromaDB · All processing is local
+    </footer>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script src="index.js"></script>
+</body>
+</html>

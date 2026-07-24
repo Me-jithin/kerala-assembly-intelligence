@@ -1,0 +1,53 @@
+# ── Environment Secrets & API Keys ───────────────────────────
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ── Python Cache & Virtual Environments ─────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+ENV/
+
+# ── Generated Transcripts & Local Output Artifacts ──────────
+*_transcript.txt
+*_whisper_transcript.txt
+*_result.json
+*_insights.json
+
+# ── Temporary Audio & Video Download Files ──────────────────
+temp_*
+*.mp4
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.opus
+*.webm
+*.3gp
+
+# ── Face Recognition Models & Vector DB ─────────────────────
+*.pkl
+face_database.pkl
+chroma_db/
+*.sqlite3
+*.db
+
+# ── Node.js & Frontend Dependencies ─────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.netlify/
+
+# ── OS & IDE Files ──────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
