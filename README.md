@@ -46,6 +46,64 @@ flowchart TD
 
 ---
 
+## 🗄️ Database Architecture & Intern Onboarding Guide
+
+This project utilizes two specialized database storage systems. **No complex SQL installation (like MySQL/PostgreSQL) is required**—everything is embedded, self-initializing, and pythonic!
+
+### 1. Vector Database: ChromaDB (RAG Semantic Search)
+- **Engine**: `chromadb` (Persistent Embedded Storage)
+- **Module File**: `phase 1/rag.py`
+- **Storage Directory**: `./chroma_db` (Auto-created; excluded from Git via `.gitignore`)
+- **Collection Name**: `kerala_assembly_transcripts`
+- **Embedding Model**: `sentence-transformers/all-MiniLM-L6-v2` (384-dimensional dense vectors)
+
+#### How ChromaDB Works in this Pipeline:
+1. When a transcript is processed, `store_session()` splits text into 300-word overlapping chunks.
+2. `SentenceTransformer` converts each text chunk into a 384-dimensional floating-point vector.
+3. Chunks are stored with metadata tags (`session_id`, `speaker_name`, `timestamp`).
+4. When a user asks a question in the RAG search bar, `ask_question()` embeds the query, finds the 3 nearest vector chunks via cosine distance, and feeds them into Llama 3.1 to return a grounded answer.
+
+#### How to Setup, Reset, or Inspect ChromaDB:
+- **Automatic Initialization**: Simply start `pipeline_server.py`. If `./chroma_db` does not exist, ChromaDB creates it automatically!
+- **How to Reset / Wipe Database**:
+  ```bash
+  # 1. Stop the running server (Ctrl+C)
+  # 2. Delete the local vector database folder:
+  rm -rf chroma_db/
+  # 3. Restart pipeline_server.py — a fresh clean collection is initialized instantly:
+  python pipeline_server.py
+  ```
+
+---
+
+### 2. Facial Landmark Database: `face_database.pkl` (Speaker Identification)
+- **Engine**: `face_recognition` (dlib landmarks) + `pickle` serialization
+- **Module Files**: `phase 1/face_matching.py` & `phase 1/download_mlas.py`
+- **Storage File**: `face_database.pkl` (Binary pickle file)
+- **Data Structure**: Dictionary mapping `{"Speaker Name": [128-dimensional face encoding vector]}`
+
+#### How Speaker ID Works:
+1. During video processing, frames are extracted periodically.
+2. `face_matching.py` detects facial bounding boxes and computes 128-d facial encodings.
+3. Encodings are compared using Euclidean distance against entries in `face_database.pkl`.
+4. If distance < 0.6 threshold, the speaker identity is tagged. Concurrently, `ocr_overlay.py` scans lower-third television graphics for text confirmation.
+
+#### How to Build / Update the Face Database:
+```bash
+# 1. Download official MLA images into an image folder:
+python "phase 1/download_mlas.py"
+
+# 2. Re-encode images into face_database.pkl:
+python -c "
+import sys
+sys.path.insert(0, 'phase 1')
+from face_matching import build_face_database
+build_face_database('path/to/mla_images/', 'face_database.pkl')
+"
+```
+
+---
+
 ## 📁 Repository Directory Structure
 
 ```
